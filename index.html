@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Day to Remember</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600&family=Great+Vibes&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+    <style>
+        :root {
+            --sage-green: #9caf88;
+            --dark-sage: #7d8f66;
+            --cream: #f8f9f1;
+            --gold: #c5a059;
+        }
+        
+        /* Mencegah kebocoran horizontal secara global */
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--cream);
+            color: #333;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+        }
+        .font-accent {
+            font-family: 'Great Vibes', cursive;
+        }
+        .bg-sage { background-color: var(--sage-green); }
+        .text-sage { color: var(--sage-green); }
+        .border-sage { border-color: var(--sage-green); }
+        
+        /* Cover Overlay Centering & Transition */
+        #cover {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 9999;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('hero image.jpeg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: opacity 1.5s ease, visibility 1.5s ease;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Fade Out Transition */
+        .cover-hidden {
+            opacity: 0 !important;
+            visibility: hidden !important;
+        }
+
+        .hero-parallax {
+            background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('hero image.jpeg');
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            width: 100%;
+        }
+
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            cursor: pointer;
+            background: var(--sage-green);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(156, 175, 136, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(156, 175, 136, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(156, 175, 136, 0); }
+        }
+
+        .gallery-img {
+            transition: transform 0.5s ease;
+        }
+        .gallery-img:hover {
+            transform: scale(1.05);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--cream); }
+        ::-webkit-scrollbar-thumb { background: var(--sage-green); border-radius: 10px; }
+    </style>
+</head>
+<body class="overflow-hidden">
+
+    <!-- Cover Section -->
+    <div id="cover" class="text-white px-4">
+        <div data-aos="zoom-in" data-aos-duration="1200" class="flex flex-column flex-wrap justify-center items-center">
+            <h4 class="uppercase tracking-[0.4em] text-sm mb-4 opacity-80 w-full text-center">An Exclusive Invitation</h4>
+            <h1 class="text-6xl md:text-8xl font-accent mb-2 w-full text-center">Just For You</h1>
+            
+            <div class="w-full flex justify-center">
+                <button onclick="openInvitation()" class="group relative px-10 py-4 overflow-hidden rounded-full bg-white/10 backdrop-blur-md border border-white/30 text-white font-bold shadow-2xl transition-all hover:bg-white hover:text-sage hover:scale-105 active:scale-95">
+                    <span class="relative z-10 flex items-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        Enter The Celebration
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Background Music -->
+    <audio id="bgMusic" loop>
+        <source src="Maroon5.mp3" type="audio/mpeg">
+    </audio>
+    <div id="musicBtn" class="music-control text-white hidden" onclick="toggleMusic()">
+        <svg id="musicIcon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+    </div>
+
+    <!-- Main Content Wrapper -->
+    <div id="mainContent" class="w-full overflow-x-hidden">
+        <!-- Hero Section -->
+        <section class="hero-parallax h-screen flex items-center justify-center text-center text-white relative px-4">
+            <div data-aos="fade-up" data-aos-duration="1500">
+                <h4 class="uppercase tracking-widest text-sm mb-4">17th Birthday Celebration of</h4>
+                <h1 class="text-6xl md:text-8xl font-accent mb-6">Laila Aulia R</h1>
+                <p class="text-xl md:text-2xl font-light italic mb-8">04.03.2026</p>
+                <div class="h-1 w-24 bg-white mx-auto"></div>
+            </div>
+        </section>
+
+    <!-- Invitation Detail -->
+        <section class="py-20 px-6 max-w-4xl mx-auto text-center overflow-hidden">
+            <div data-aos="fade-up">
+                <h2 class="text-3xl md:text-5xl mb-8 text-sage">The Celebration Begins In</h2>
+
+            <!-- Countdown -->
+            <div class="grid grid-cols-4 gap-2 md:gap-4 mb-16" data-aos="zoom-in">
+                <div class="bg-sage p-2 md:p-4 rounded-xl text-white shadow-lg">
+                    <span id="days" class="text-xl md:text-4xl font-bold block">00</span>
+                    <span class="text-[10px] md:text-xs uppercase">Days</span>
+                </div>
+                <div class="bg-sage p-2 md:p-4 rounded-xl text-white shadow-lg">
+                    <span id="hours" class="text-xl md:text-4xl font-bold block">00</span>
+                    <span class="text-[10px] md:text-xs uppercase">Hours</span>
+                </div>
+                <div class="bg-sage p-2 md:p-4 rounded-xl text-white shadow-lg">
+                    <span id="minutes" class="text-xl md:text-4xl font-bold block">00</span>
+                    <span class="text-[10px] md:text-xs uppercase">Minutes</span>
+                </div>
+                <div class="bg-sage p-2 md:p-4 rounded-xl text-white shadow-lg">
+                    <span id="seconds" class="text-xl md:text-4xl font-bold block">00</span>
+                    <span class="text-[10px] md:text-xs uppercase">Seconds</span>
+                </div>
+            </div>
+            <p class="text-lg leading-relaxed mb-12 text-gray-600">
+                    With sincere gratitude, we request the honor of your presence at a special celebration in honor of Laila Aulia Rahman.
+                </p>
+            
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="bg-white p-8 rounded-2xl shadow-xl border-t-4 border-sage" data-aos="fade-right">
+                    <div class="mb-6 text-sage">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <h3 class="text-2xl font-bold">Date & Time</h3>
+                    </div>
+                    <p class="text-xl font-semibold">Rabu, 04 Maret 2026</p>
+                    <p class="text-gray-500 mt-2">Pukul 16:00 WIB - Selesai</p>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-xl border-t-4 border-sage" data-aos="fade-left">
+                    <div class="mb-6 text-sage">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <h3 class="text-2xl font-bold">Venue</h3>
+                    </div>
+                    <p class="text-gray-700 font-medium">Jl. Klungkung No.17 Taman Baru</p>
+                    <p class="text-gray-500 mt-2 text-sm">Kec. Banyuwangi, Kabupaten Banyuwangi, Jawa Timur 68416</p>
+                    <a href="https://maps.app.goo.gl/3XmwkeoznHYXESEN8" target="_blank" class="inline-block mt-4 px-6 py-2 bg-sage text-white rounded-full hover:bg-dark-sage transition shadow-md">Get Directions</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rules Section -->
+        <section class="bg-sage text-white py-16 px-6 overflow-hidden">
+            <div class="max-w-2xl mx-auto text-center" data-aos="zoom-in">
+                <h2 class="text-3xl font-accent mb-8 text-4xl">Kindly Reminders</h2>
+                <ul class="space-y-4 text-lg">
+                    <li class="flex items-center justify-center gap-3">
+                        1. DILARANG membawa teman tanpa konfirmasi.
+                    </li>
+                    <li class="flex items-center justify-center gap-3">
+                        2. DILARANG membawa hadiah/kado.
+                    </li>
+                    <li class="flex items-center justify-center gap-3">
+                        3. DILARANG membawa barang berbahaya.
+                    </li>
+                    <li class="flex items-center justify-center gap-3">
+                        4. JAGA kebersihan rumah.
+                    </li>
+                    <li class="flex items-center justify-center gap-3">
+                        5. TIDAK menyebarkan foto atau video tanpa izin.
+                    </li>
+                    <li class="flex items-center justify-center gap-3">
+                        6. JAGA barang pribadi masing-masing.
+                    </li>
+                    <li class="flex items-center justify-center gap-3">
+                        7. Acara selesai sesuai waktu yang ditentukan. 
+                    </li>
+                    <li class="flex items-center justify-center gap-3">
+                        8. Gunakan bahasa yang sopan dan tidak kasar.
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Photo Gallery -->
+        <section class="py-20 bg-white overflow-hidden">
+            <div class="text-center mb-12 px-6">
+                <h2 class="text-4xl text-sage mb-4">Moments</h2>
+                <div class="h-0.5 w-20 bg-sage mx-auto"></div>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2 px-2">
+                <div class="overflow-hidden" data-aos="fade-up" data-aos-delay="100">
+                    <img src="gallery 1.jpeg" alt="Gallery 1" class="gallery-img w-full h-64 object-cover">
+                </div>
+                <div class="overflow-hidden" data-aos="fade-up" data-aos-delay="200">
+                    <img src="gallery 2.jpeg" alt="Gallery 2" class="gallery-img w-full h-64 object-cover">
+                </div>
+                <div class="overflow-hidden" data-aos="fade-up" data-aos-delay="300">
+                    <img src="gallery 3.jpeg" alt="Gallery 3" class="gallery-img w-full h-64 object-cover">
+                </div>
+                <div class="overflow-hidden" data-aos="fade-up" data-aos-delay="400">
+                    <img src="gallery 4.jpeg" alt="Gallery 4" class="gallery-img w-full h-64 object-cover">
+                </div>
+            </div>
+        </section>
+
+        <!-- RSVP & Wishes -->
+        <section class="py-20 px-6 bg-cream overflow-hidden">
+            <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-12">
+                <div class="bg-white p-8 rounded-3xl shadow-xl" data-aos="fade-right">
+                    <h3 class="text-2xl text-sage mb-2 font-bold">Wishes</h3>
+                    <p class="text-gray-500 mb-6 italic">"Please leave your wishes and Prayers!"</p>
+                    <form id="wishesForm" class="space-y-4">
+                        <input type="text" id="wishName" class="w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-sage outline-none transition" placeholder="Nama Anda...">
+                        <textarea id="wishMessage" rows="4" class="w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-sage outline-none transition" placeholder="Tulis ucapan termanis Anda..."></textarea>
+                        <button type="button" onclick="submitWish()" class="w-full py-3 bg-sage text-white rounded-lg font-bold hover:bg-dark-sage transition shadow-lg">Send Wishes</button>
+                    </form>
+                    <div id="wishesList" class="mt-8 space-y-4 max-h-60 overflow-y-auto pr-2">
+                        <div class="p-3 border-b border-gray-100 italic text-sm">
+                            <span class="font-bold text-sage">Lala:</span> Halow! tulis doamu untuk aku yaa.
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-3xl shadow-xl border-2 border-sage" data-aos="fade-left">
+                    <h3 class="text-2xl text-sage mb-6 font-bold text-center">Confirmation of Attendance</h3>
+                    <form id="rsvpForm" class="space-y-4">
+                        <input type="text" id="rsvpName" class="w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-sage outline-none" placeholder="Konfirmasi Nama Anda" required>
+                        <div class="flex gap-4">
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="attendance" value="Hadir" class="accent-sage" checked> Hadir</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="attendance" value="Tidak Hadir" class="accent-sage">Tidak Hadir</label>
+                        </div>
+                        <select id="guestCount" class="w-full px-4 py-3 rounded-lg border outline-none">
+                            <option value="1">1 Orang</option>
+                            <option value="2">2 Orang</option>
+                            <option value="Lebih dari 2">Lebih dari 2 Orang</option>
+                        </select>
+                        <button type="button" onclick="sendRSVP()" class="w-full py-3 border-2 border-sage text-sage rounded-lg font-bold hover:bg-sage hover:text-white transition uppercase tracking-widest">Send Via WhatsApp</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <footer class="py-12 text-center text-gray-500 text-sm">
+            <p class="font-accent text-3xl text-sage mb-4">Laila Aulia Rahman</p>
+            <p>&copy; 2026 - Digital Invitation. All Rights Reserved.</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <script>
+        // Initialization
+        AOS.init({ duration: 1000, once: true });
+
+        const audio = document.getElementById("bgMusic");
+        let isPlaying = false;
+
+        function openInvitation() {
+            // Fade out transition for cover
+            const cover = document.getElementById("cover");
+            cover.classList.add("cover-hidden");
+            
+            // Allow scrolling
+            document.body.classList.remove("overflow-hidden");
+            document.body.style.overflow = "auto";
+
+            // Show music button and play audio
+            document.getElementById("musicBtn").classList.remove("hidden");
+            playMusic();
+            
+            // Re-initialize AOS to catch animations on main content
+            setTimeout(() => {
+                AOS.refresh();
+                // Fully remove from display after fade to prevent blocking clicks
+                cover.style.display = "none";
+            }, 1500);
+        }
+
+        function playMusic() {
+            audio.play().catch(e => console.log("Audio play deferred"));
+            isPlaying = true;
+        }
+
+        function toggleMusic() {
+            if (isPlaying) {
+                audio.pause();
+                document.getElementById("musicIcon").innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />`;
+            } else {
+                audio.play();
+                document.getElementById("musicIcon").innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />`;
+            }
+            isPlaying = !isPlaying;
+        }
+
+        // Countdown Timer
+        const targetDate = new Date("March 4, 2026 14:00:00").getTime();
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const difference = targetDate - now;
+            const d = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const h = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((difference % (1000 * 60)) / 1000);
+            document.getElementById("days").innerText = d.toString().padStart(2, '0');
+            document.getElementById("hours").innerText = h.toString().padStart(2, '0');
+            document.getElementById("minutes").innerText = m.toString().padStart(2, '0');
+            document.getElementById("seconds").innerText = s.toString().padStart(2, '0');
+            if (difference < 0) clearInterval(timer);
+        }
+        const timer = setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        function sendRSVP() {
+            const name = document.getElementById("rsvpName").value;
+            const status = document.querySelector('input[name="attendance"]:checked').value;
+            const count = document.getElementById("guestCount").value;
+            if (!name) { alert("Mohon masukkan nama Anda."); return; }
+            const message = `Halo Lala, saya ${name}. Saya ingin mengonfirmasi bahwa saya ${status} di acara ulang tahunmu dengan jumlah tamu ${count}. Terima kasih!`;
+            window.open(`https://wa.me/6282334989403?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function submitWish() {
+            const name = document.getElementById("wishName").value;
+            const msg = document.getElementById("wishMessage").value;
+            if (!name || !msg) { alert("Mohon isi nama dan pesan."); return; }
+            const list = document.getElementById("wishesList");
+            const newWish = document.createElement("div");
+            newWish.className = "p-3 border-b border-gray-100 text-sm";
+            newWish.innerHTML = `<span class="font-bold text-sage">${name}:</span> ${msg}`;
+            list.prepend(newWish);
+            document.getElementById("wishName").value = "";
+            document.getElementById("wishMessage").value = "";
+        }
+    </script>
+</body>
+</html>
